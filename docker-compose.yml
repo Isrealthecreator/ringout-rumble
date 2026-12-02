@@ -1,0 +1,21 @@
+# One machine, one domain: Caddy gets the HTTPS certificate automatically and forwards everything
+# (site, API and websocket) to the game server. Player accounts and ranks live in the "rumble-data" volume.
+services:
+  game:
+    build: .
+    restart: always
+    volumes:
+      - rumble-data:/data
+  caddy:
+    image: caddy:2
+    restart: always
+    ports: ["80:80","443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN, e.g. DOMAIN=ringoutrumble.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [game]
+volumes:
+  rumble-data:
+  caddy-data:
